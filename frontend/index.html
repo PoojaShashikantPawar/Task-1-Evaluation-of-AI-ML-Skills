@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HemaSense - AI Health Prediction Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-heart-pulse logo-icon"></i>
+                <span class="brand-name">Hema<span>Sense</span></span>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" id="btn-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" id="btn-patients">
+                    <i class="fa-solid fa-user-injured"></i>
+                    <span>Patients Database</span>
+                </a>
+                <a href="#" class="menu-item" id="btn-settings-nav">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                    <span>AI Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-indicator">
+                    <span class="status-dot pulsing" id="ai-status-dot"></span>
+                    <span class="status-text" id="ai-status-text">Loading API Status...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="subtitle" id="page-subtitle">Track patient blood reports and generate instant clinical remarks using Generative AI.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-config-key">
+                        <i class="fa-solid fa-key"></i> Configure AI Key
+                    </button>
+                    <button class="btn btn-primary" id="btn-add-patient">
+                        <i class="fa-solid fa-plus"></i> Add New Record
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section class="content-view" id="dashboard-view">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper blue">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Patients</h3>
+                            <p class="stat-number" id="stat-total-patients">0</p>
+                        </div>
+                        <div class="card-glow"></div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper red">
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Avg Glucose</h3>
+                            <p class="stat-number" id="stat-avg-glucose">0.0 <span class="unit">mg/dL</span></p>
+                        </div>
+                        <div class="card-glow"></div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper emerald">
+                            <i class="fa-solid fa-dna"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Avg Haemoglobin</h3>
+                            <p class="stat-number" id="stat-avg-hb">0.0 <span class="unit">g/dL</span></p>
+                        </div>
+                        <div class="card-glow"></div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper gold">
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Avg Cholesterol</h3>
+                            <p class="stat-number" id="stat-avg-chol">0.0 <span class="unit">mg/dL</span></p>
+                        </div>
+                        <div class="card-glow"></div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Patient Risk Classification</h3>
+                            <span class="tooltip-trigger" title="Calculated based on glucose, cholesterol, and haemoglobin abnormalities."><i class="fa-solid fa-circle-info"></i></span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Abnormal Marker Breakdown</h3>
+                            <span class="tooltip-trigger" title="Number of patient records with out-of-range clinical metrics."><i class="fa-solid fa-circle-info"></i></span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="abnormalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patient List View -->
+            <section class="content-view hidden" id="patients-view">
+                <!-- Search and Filters -->
+                <div class="filter-bar">
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search by name, email, or remarks...">
+                        <button class="clear-search-btn" id="btn-clear-search"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <!-- Patient Grid / Table Container -->
+                <div class="table-container">
+                    <table class="patient-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Age / DOB</th>
+                                <th>Email</th>
+                                <th>Glucose <span class="th-unit">(mg/dL)</span></th>
+                                <th>Haemoglobin <span class="th-unit">(g/dL)</span></th>
+                                <th>Cholesterol <span class="th-unit">(mg/dL)</span></th>
+                                <th>Remarks & AI Prediction</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patient-table-body">
+                            <!-- Rows populated by Javascript -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Empty State -->
+                    <div class="empty-state hidden" id="empty-state">
+                        <div class="empty-icon-wrapper">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h3>No Patient Records Found</h3>
+                        <p>Get started by adding a new patient profile with blood test results.</p>
+                        <button class="btn btn-primary" id="btn-empty-add">
+                            <i class="fa-solid fa-plus"></i> Add Patient
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: Add/Edit Patient -->
+    <div class="modal-overlay hidden" id="patient-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title">Add Patient Profile</h2>
+                <button class="close-modal-btn" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="patient-form" novalidate>
+                <input type="hidden" id="patient-id">
+                
+                <div class="modal-body">
+                    <!-- Section 1: Demographics -->
+                    <div class="form-section">
+                        <h4 class="section-title"><i class="fa-solid fa-user-md"></i> Demographics</h4>
+                        <div class="form-row">
+                            <div class="form-group col-12">
+                                <label for="full_name">Full Name <span class="required">*</span></label>
+                                <input type="text" id="full_name" required placeholder="John Doe">
+                                <span class="error-message" id="error-full_name"></span>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="date_of_birth">Date of Birth <span class="required">*</span></label>
+                                <input type="date" id="date_of_birth" required>
+                                <span class="error-message" id="error-date_of_birth"></span>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="email">Email Address <span class="required">*</span></label>
+                                <input type="email" id="email" required placeholder="john.doe@example.com">
+                                <span class="error-message" id="error-email"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Clinical Markers -->
+                    <div class="form-section">
+                        <h4 class="section-title"><i class="fa-solid fa-flask-vial"></i> Blood Test Results</h4>
+                        <div class="form-row">
+                            <div class="form-group col-4">
+                                <label for="glucose">Glucose <span class="required">*</span> <span class="label-unit">(mg/dL)</span></label>
+                                <input type="number" id="glucose" step="0.1" required placeholder="Fasting (e.g., 90)">
+                                <span class="error-message" id="error-glucose"></span>
+                            </div>
+                            <div class="form-group col-4">
+                                <label for="haemoglobin">Haemoglobin <span class="required">*</span> <span class="label-unit">(g/dL)</span></label>
+                                <input type="number" id="haemoglobin" step="0.1" required placeholder="e.g., 14.5">
+                                <span class="error-message" id="error-haemoglobin"></span>
+                            </div>
+                            <div class="form-group col-4">
+                                <label for="cholesterol">Cholesterol <span class="required">*</span> <span class="label-unit">(mg/dL)</span></label>
+                                <input type="number" id="cholesterol" step="0.1" required placeholder="Total (e.g., 180)">
+                                <span class="error-message" id="error-cholesterol"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <div class="ai-notice">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Remarks will automatically generate using AI / Clinical rules.
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-patient">
+                            <span id="save-btn-text">Save Profile</span> <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: API Key Setup -->
+    <div class="modal-overlay hidden" id="api-modal">
+        <div class="modal-card mini">
+            <div class="modal-header">
+                <h2>Configure Gemini API Key</h2>
+                <button class="close-modal-btn" id="btn-close-api-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="api-form">
+                <div class="modal-body">
+                    <p class="api-help-text">
+                        By configuring a free <strong>Google Gemini API Key</strong>, the application will use generative AI to write personalized, detailed medical summaries and actionable health advice in the Remarks column.
+                    </p>
+                    <div class="form-group">
+                        <label for="gemini_api_key">Gemini API Key</label>
+                        <div class="api-input-wrapper">
+                            <input type="password" id="gemini_api_key" placeholder="Enter your gemini-1.5 API Key">
+                            <button type="button" id="btn-toggle-key-visibility" class="toggle-visibility-btn">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="helper-text">Leave blank to clear the key and use the offline local clinical diagnosis model instead.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-api">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Key</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+</body>
+</html>
